@@ -9,6 +9,8 @@ class Player:
         self.color = color
         self.font = pygame.font.Font(None, 24)
         self.highlighted = False
+        self.role = ""
+        self.role_font = pygame.font.Font(None, 18)
 
     def draw(self, surface, pitch):
         center = pitch.to_screen(self.x, self.y)
@@ -21,6 +23,11 @@ class Player:
         text = self.font.render(str(self.number), True, WHITE)
         ink = text.get_bounding_rect()
         surface.blit(text, (center[0] - ink.centerx, center[1] - ink.centery))
+        if self.role:
+            role_text = self.role_font.render(self.role, True, WHITE)
+            role_rect = role_text.get_rect()
+            role_rect.midtop = (center[0], center[1] + PLAYER_RADIUS + 6)
+            surface.blit(role_text, role_rect)
 
     def contains(self, px, py, pitch):
         cx, cy = pitch.to_screen(self.x, self.y)

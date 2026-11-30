@@ -15,12 +15,17 @@ class Team:
         self.formation = name
         positions = FORMATIONS[name]
         for i in range(11):
-            x, y = positions[i]
+            if len(positions[i]) == 3:
+                x, y, role = positions[i]
+            else:
+                x, y = positions[i]
+                role = ""
             if self.side == "right":
                 x = PITCH_LENGTH - x
                 y = PITCH_WIDTH - y
             self.players[i].x = x
             self.players[i].y = y
+            self.players[i].role = role
 
     def draw(self, surface, pitch):
         for player in self.players:
