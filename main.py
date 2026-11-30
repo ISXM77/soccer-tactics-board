@@ -1,15 +1,16 @@
 import pygame
-from settings import WINDOW_SIZE, FPS
+from settings import WINDOW_SIZE, FPS, HOME_COLOR, AWAY_COLOR
 from pitch import Pitch
 from player import Player
+from team import Team
 
 pygame.init()
 window = pygame.display.set_mode(WINDOW_SIZE)
 pygame.display.set_caption("Tactics Board Test")
 clock = pygame.time.Clock()
 pitch = Pitch(WINDOW_SIZE)
-test = Player(10, (200, 30, 30))
-test.x, test.y = 52.5, 34
+home = Team(HOME_COLOR, "left", "4-4-2")
+away = Team(AWAY_COLOR, "right", "4-4-2")
 
 running = True
 while running:
@@ -17,7 +18,8 @@ while running:
         if event.type == pygame.QUIT:
             running = False
     pitch.draw(window)
-    test.draw(window, pitch)
+    home.draw(window, pitch)
+    away.draw(window, pitch)
     pygame.display.flip()
     clock.tick(FPS)
 
