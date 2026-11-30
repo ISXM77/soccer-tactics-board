@@ -32,8 +32,7 @@ while running:
     pygame.draw.arc(pitch, WHITE, (LEFT - RADIUS, BOTTOM - RADIUS, 2 * RADIUS, 2 * RADIUS), 0, math.pi / 2, 2)
     pygame.draw.arc(pitch, WHITE, (RIGHT - RADIUS, BOTTOM - RADIUS, 2 * RADIUS, 2 * RADIUS), math.pi / 2, math.pi, 2)
 
-
-
+    
     pygame.display.flip()
 
 
