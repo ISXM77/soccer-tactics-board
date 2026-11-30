@@ -23,5 +23,11 @@ class Team:
             self.players[i].y = y
 
     def draw(self, surface, pitch):
-        for player in self. players:
+        for player in self.players:
             player.draw(surface, pitch)
+
+    def player_at(self, px, py, pitch):
+        for player in reversed(self.players):
+            if player.contains(px, py, pitch):
+                return player
+        return None
