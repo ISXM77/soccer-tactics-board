@@ -31,3 +31,8 @@ class Team:
             if player.contains(px, py, pitch):
                 return player
         return None
+
+    def set_color(self, color):
+        self.color = color
+        for player in self.players:
+            player.color = color
