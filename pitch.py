@@ -28,6 +28,12 @@ class Pitch:
         self.GOAL_DEPTH = int(2 * scale)
         self.GOAL_TOP = self.CENTER[1] - self.GOAL_WIDTH // 2
 
+    def to_screen(self, x, y):
+        return (round(self.LEFT + x * self.scale), round(self.TOP + y * self.scale))
+    
+    def to_meters(self, px, py):
+        return ((px - self.LEFT) / self.scale, (py - self.TOP) / self.scale)
+
     def draw(self, surface):
         surface.fill(GREEN)
         self._draw_outline(surface)
