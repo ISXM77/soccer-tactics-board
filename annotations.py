@@ -68,3 +68,17 @@ def _draw_arrowhead(surface, color, start, end):
          else:
              pygame.draw.line(surface, ANNOTATION_COLOR, start, end, ARROW_WIDTH)
              _draw_arrowhead(surface, ANNOTATION_COLOR, start, end)
+
+
+        class Line: 
+            def __init__(self, start, end):
+                self.start = start
+                self.end = end
+
+            def draw(self, surface, pitch):
+                start = pitch.to_screen(self.start[0], self.start[1])
+                end = pitch.to_screen(self.end[0], self.end[1])
+
+                pygame.draw.line(surface, ANNOTATION_COLOR, start, end, ARROW_WIDTH)
+
+                
