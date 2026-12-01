@@ -81,4 +81,27 @@ def _draw_arrowhead(surface, color, start, end):
 
                 pygame.draw.line(surface, ANNOTATION_COLOR, start, end, ARROW_WIDTH)
 
+        class Zone:
+            def __init__(self, center, radius):
+                self.center = center
+                self.radius = radius
+
+            def draw(self, surface, pitch):
+                center = pitch.to_screen(self.center[0], self.center[1])
+                end = pitch.to_screen(self.end[0], self.end[1])
+
+                dx = end[0] - center[0]
+                dy = end[1] - center[1]
+
+                radius = int(math.sqrt(dx * dx + dy * dy))
+
+                if radius == 0:
+                    return
                 
+                zone_surface = pygame.Surface((radius * 2, radius * 2), pygame.SRCALPHA)
+
+                pygame.draw.circle(zone_surface, (*ANNOTATION_COLOR, ZONE_ALPHA), (radius, radius), radius)
+
+                surface.blit(zone_surface, (center[0] - radius, center[1] - radius))
+
+                pygame.draw.circle(surface, ANNOTATION_COLOR, center, radius, ARROW_WIDTH)
