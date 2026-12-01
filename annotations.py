@@ -3,19 +3,7 @@ import math
 from settings import ANNOTATION_COLOR, ARROW_WIDTH, ARROW_HEAD_SIZE, DASH_LENGTH, GAP_LENGTH, ZONE_ALPHA
 
 
-class Arrow:
-    def __init__(self, start, end, style = "run"):
-        self.start = start
-        self.end = end
-        self.style = style
-
-    def draw(self, surface, pitch):
-        start = pitch.to_screen(self.start[0], self.start[1])
-        end = pitch.to_screen(self.end[0], self.end[1])
-
-        pygame.draw.line(surface, ANNOTATION_COLOR, start, end, ARROW_WIDTH)
-
-    def _draw_arrowhead(surface, color, start, end):
+def _draw_arrowhead(surface, color, start, end):
         if start == end:
             return
         
@@ -32,3 +20,51 @@ class Arrow:
         )
 
         pygame.draw.polygon(surface, color, [end, left, right])
+
+        def _draw_dashed_line(surface, color, start, end):
+            dx = end[0] - start[0]
+            dy = end[1] - start[1]
+
+            distance = math.sqrt(dx * dx + dy * dy)
+
+            if distance == 0:
+                return
+            
+            dx = dx / distance
+            dy = dy / distance
+
+            current = 0
+
+            while current < distance:
+                dash_end = min(current + DASH_LENGTH, distance)
+                
+                p1 = (
+                    start[0] + dx * current,
+                    start[1] + dy * current
+                )
+
+                p2 = (
+                    start[0] + dx * dash_end,
+                    start[1] + dy * dash_end
+                )
+
+                pygame.draw.line(surface, color, p1, p2, ARROW_WIDTH)
+
+                current += DASH_LENGTH + GAP_LENGTH
+
+
+        class Arrow:
+            def __init__(self, start, end, style = "run"):
+             self.start = start
+             self.end = end
+             self.style = style
+
+        def draw(self, surface, pitch):
+         start = pitch.to_screen(self.start[0], self.start[1])
+         end = pitch.to_screen(self.end[0], self.end[1])
+
+         if self.style == "pass":
+             _draw_dashed_line(surface, ANNOTATION_COLOR, start, end)
+         else:
+             pygame.draw.line(surface, ANNOTATION_COLOR, start, end, ARROW_WIDTH)
+             _draw_arrowhead(surface, ANNOTATION_COLOR, start, end)
