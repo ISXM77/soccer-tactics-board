@@ -16,14 +16,17 @@ class Board:
         right_x = window_size[0] - 8 - PANEL_WIDTH
         self.home_panel = TeamPanel(self.home, self.away, 8, "HOME")
         self.away_panel = TeamPanel(self.away, self.home, right_x, "AWAY")
-        self.tool_panel = ToolPanel(8, 430, "TOOLS", [("move", "Move"), ("run", "Run"), ("pass", "Pass"), ("line", "Line"), ("zone", "Zone")], True)
-        self.action_panel = ToolPanel(right_x, 430, "EDIT", [("undo", "Undo"), ("clear", "Clear")], False)
+        tools_y = self.home_panel.bottom + 10
+        self.tool_panel = ToolPanel(8, tools_y, "TOOLS", [("move", "Move"), ("run", "Run"), ("pass", "Pass"), ("line", "Line"), ("zone", "Zone")], True)
+        self.action_panel = ToolPanel(right_x, tools_y, "EDIT", [("undo", "Undo"), ("clear", "Clear")], False)
         self.dragging = None
         self.editing = None
         self.old_number = None
         self.edit_text = ""
         self.annotations = []
         self.drawing = None
+        # Every player from both teams, in the order they're drawn (last = on top)
+        self.draw_order = self.home.players + self.away.players
 
     def handle_event(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN:
@@ -33,6 +36,7 @@ class Board:
             elif event.button == 3:
                 player = self.player_at(event.pos[0], event.pos[1])
                 if player is not None:
+                    self.bring_to_front(player)
                     self.start_editing(player)
         elif event.type == pygame.MOUSEMOTION:
             if self.dragging is not None:
@@ -49,7 +53,11 @@ class Board:
                 self.undo()
 
     def left_click(self, pos):
-        if self.home_panel.handle_click(pos) or self.away_panel.handle_click(pos):
+        if self.home_panel.handle_click(pos):
+            self.bring_team_to_front(self.home)
+            return
+        if self.away_panel.handle_click(pos):
+            self.bring_team_to_front(self.away)
             return
         if self.tool_panel.handle_click(pos) is not None:
             return
@@ -63,6 +71,8 @@ class Board:
 
         if self.tool_panel.selected == "move":
             self.dragging = self.player_at(pos[0], pos[1])
+            if self.dragging is not None:
+                self.bring_to_front(self.dragging)
         else:
             start = self.pitch.to_meters(pos[0], pos[1])
             self.drawing = self.new_annotation(self.tool_panel.selected, start)
@@ -86,11 +96,19 @@ class Board:
         if len(self.annotations) > 0:
             self.annotations.pop()
 
+    def bring_to_front(self, player):
+        self.draw_order.remove(player)
+        self.draw_order.append(player)
+
+    def bring_team_to_front(self, team):
+        for player in team.players:
+            self.bring_to_front(player)
+
     def player_at(self, px, py):
-        player = self.away.player_at(px, py, self.pitch)
-        if player is None:
-            player = self.home.player_at(px, py, self.pitch)
-        return player
+        for player in reversed(self.draw_order):
+            if player.contains(px, py, self.pitch):
+                return player
+        return None
 
     def draw(self, surface):
         self.pitch.draw(surface)
@@ -98,8 +116,8 @@ class Board:
             annotation.draw(surface, self.pitch)
         if self.drawing is not None:
             self.drawing.draw(surface, self.pitch)
-        self.home.draw(surface, self.pitch)
-        self.away.draw(surface, self.pitch)
+        for player in self.draw_order:
+            player.draw(surface, self.pitch)
         self.home_panel.draw(surface)
         self.away_panel.draw(surface)
         self.tool_panel.draw(surface)

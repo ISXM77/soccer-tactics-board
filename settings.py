@@ -19,10 +19,22 @@ TEAM_COLORS = [
 HOME_COLOR = TEAM_COLORS[1]
 AWAY_COLOR = TEAM_COLORS[0]
 
-#Annotation settings 
+# Annotation settings 
 ANNOTATION_COLOR = YELLOW
 ARROW_WIDTH = 3
 ARROW_HEAD_SIZE = 12
 DASH_LENGTH = 10
 GAP_LENGTH = 6
 ZONE_ALPHA = 60
+
+# How far forward in m each phase moves the team from its orig formation
+PHASE_SHIFTS = {
+    "defensive": 0,
+    "neutral": 20,
+    "attacking": 38,
+}
+GK_PHASE_SHIFTS = {
+    "defensive": 0,
+    "neutral": 5,
+    "attacking": 10,
+}

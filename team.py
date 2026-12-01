@@ -1,11 +1,12 @@
 from player import Player
 from formations import FORMATIONS
-from settings import PITCH_LENGTH, PITCH_WIDTH
+from settings import PITCH_LENGTH, PITCH_WIDTH, PHASE_SHIFTS, GK_PHASE_SHIFTS
 
 class Team:
     def __init__(self, color, side, formation = "4-4-2"):
         self.color = color
         self.side = side
+        self.phase = "defensive"
         self.players = []
         for i in range(11):
             self.players.append(Player(i + 1, color))
@@ -20,6 +21,7 @@ class Team:
             else:
                 x, y = positions[i]
                 role = ""
+            x = x + self.shift_for(role, self.phase)
             if self.side == "right":
                 x = PITCH_LENGTH - x
                 y = PITCH_WIDTH - y
@@ -27,15 +29,20 @@ class Team:
             self.players[i].y = y
             self.players[i].role = role
 
-    def draw(self, surface, pitch):
+    def set_phase(self, phase):
+        direction = 1
+        if self.side == "right":
+            direction = -1
         for player in self.players:
-            player.draw(surface, pitch)
+            change = self.shift_for(player.role, phase) - self.shift_for(player.role, self.phase)
+            player.x += change * direction
+        self.phase = phase
 
-    def player_at(self, px, py, pitch):
-        for player in reversed(self.players):
-            if player.contains(px, py, pitch):
-                return player
-        return None
+    def shift_for(self, role, phase):
+        """How far forward (in meters) a player sits in the given phase."""
+        if role == "GK":
+            return GK_PHASE_SHIFTS[phase]
+        return PHASE_SHIFTS[phase]
 
     def set_color(self, color):
         self.color = color

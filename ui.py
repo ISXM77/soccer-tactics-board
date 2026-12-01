@@ -26,6 +26,15 @@ class TeamPanel:
             rect = pygame.Rect(x + (i % 3) * 28, y + (i // 3) * 28, 24, 24)
             self.color_buttons.append((rect, TEAM_COLORS[i]))
 
+        # Attack / Neutral / Defend buttons below the color swatches
+        self.phase_buttons = []
+        color_rows = (len(TEAM_COLORS) + 2) // 3
+        y += color_rows * 28 + 10
+        for phase, label in [("attacking", "Attack"), ("neutral", "Neutral"), ("defensive", "Defend")]:
+            self.phase_buttons.append((pygame.Rect(x, y, PANEL_WIDTH, 26), phase, label))
+            y += 30
+        self.bottom = y
+
     def handle_click(self, pos):
 
         for rect, name in self.formation_buttons:
@@ -37,6 +46,10 @@ class TeamPanel:
                 if color != self.other_team.color:
                     self.team.set_color(color)
                 return True
+        for rect, phase, label in self.phase_buttons:
+            if rect.collidepoint(pos):
+                self.team.set_phase(phase)
+                return True
         return False
 
     def draw(self, surface):
@@ -44,14 +57,10 @@ class TeamPanel:
         surface.blit(title, (self.x, 16))
 
         for rect, name in self.formation_buttons:
-            if name == self.team.formation:
-                pygame.draw.rect(surface, self.team.color, rect, border_radius = 4)
-                pygame.draw.rect(surface, WHITE, rect, 2, border_radius = 4)
-            else:
-                pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = 4)
-            text = self.font.render(name, True, WHITE)
-            ink = text.get_bounding_rect()
-            surface.blit(text, (rect.centerx - ink.centerx, rect.centery - ink.centery))
+            self._draw_button(surface, rect, name, name == self.team.formation)
+
+        for rect, phase, label in self.phase_buttons:
+            self._draw_button(surface, rect, label, phase == self.team.phase)
 
         for rect, color in self.color_buttons:
             pygame.draw.rect(surface, color, rect, border_radius = 4)
@@ -62,6 +71,17 @@ class TeamPanel:
                 inner = rect.inflate(-10, -10)
                 pygame.draw.line(surface, WHITE, inner.topleft, inner.bottomright, 2)
                 pygame.draw.line(surface, WHITE, inner.bottomleft, inner.topright, 2)
+
+    def _draw_button(self, surface, rect, label, selected):
+        if selected:
+            pygame.draw.rect(surface, self.team.color, rect, border_radius = 4)
+            pygame.draw.rect(surface, WHITE, rect, 2, border_radius = 4)
+        else:
+            pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = 4)
+        text = self.font.render(label, True, WHITE)
+        ink = text.get_bounding_rect()
+        surface.blit(text, (rect.centerx - ink.centerx, rect.centery - ink.centery))
+
 
 TOOL_SELECTED_COLOR = (90, 90, 90)
 
