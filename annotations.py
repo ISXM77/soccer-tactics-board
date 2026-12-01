@@ -69,6 +69,18 @@ def _draw_arrowhead(surface, color, start, end):
              pygame.draw.line(surface, ANNOTATION_COLOR, start, end, ARROW_WIDTH)
              _draw_arrowhead(surface, ANNOTATION_COLOR, start, end)
 
+        def to_dict(self):
+            return {
+                "type": "arrow",
+                "style": self.style,
+                "start": self.start,
+                "end": self.end
+            }
+        
+        @classmethod
+        def from_dict(cls, data):
+            return cls(data["start"], data["end"], data.get("style"))
+
 
         class Line: 
             def __init__(self, start, end):
@@ -80,6 +92,17 @@ def _draw_arrowhead(surface, color, start, end):
                 end = pitch.to_screen(self.end[0], self.end[1])
 
                 pygame.draw.line(surface, ANNOTATION_COLOR, start, end, ARROW_WIDTH)
+
+            def to_dict(self):
+                return {
+                    "type": "line",
+                    "start": self.start,
+                    "end": self.end
+                }
+
+            @classmethod
+            def from_dict(cls, data):
+                return cls(data["start"], data["end"])
 
         class Zone:
             def __init__(self, center, radius):
@@ -105,3 +128,14 @@ def _draw_arrowhead(surface, color, start, end):
                 surface.blit(zone_surface, (center[0] - radius, center[1] - radius))
 
                 pygame.draw.circle(surface, ANNOTATION_COLOR, center, radius, ARROW_WIDTH)
+
+            def to_dict(self):
+                return {
+                    "type": "zone",
+                    "start": self.start,
+                    "end": self.end
+                }
+
+            @classmethod
+            def from_dict(cls, data):
+                return cls(data["start"], data["end"])
