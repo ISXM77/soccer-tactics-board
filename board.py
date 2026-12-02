@@ -104,7 +104,7 @@ class Board:
             else:
                 self.dragging = self.player_at(pos[0], pos[1])
                 if self.dragging is not None:
-                     self.bring_to_front(self.dragging)
+                    self.bring_to_front(self.dragging)
         else:
             start = self.pitch.to_meters(pos[0], pos[1])
             self.drawing = self.new_annotation(self.tool_panel.selected, start)
@@ -197,7 +197,6 @@ class Board:
             # Always show the name of the player whose name is being typed
             typing_name = player is self.editing and self.edit_mode == "name"
             player.draw(surface, self.pitch, show_roles, show_names or typing_name)
-            player.draw(surface, self.pitch)
         self.ball.draw(surface, self.pitch)
         self.home_panel.draw(surface)
         self.away_panel.draw(surface)
