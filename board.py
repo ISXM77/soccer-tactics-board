@@ -147,6 +147,7 @@ class Board:
             "version": 1,
             "home": self.home.to_dict(),
             "away": self.away.to_dict(),
+            "ball": self.ball.to_dict(),
             "annotations": annotations
         }
 
@@ -156,6 +157,12 @@ class Board:
         self.drawing = None
         self.home.load_dict(data["home"])
         self.away.load_dict(data["away"])
+
+        if "ball" in data:
+            self.ball.load_dict(data["ball"])
+        else:
+            self.ball = Ball()
+
         annotations = []
         for annotation_data in data["annotations"]:
             annotations.append(annotation_from_dict(annotation_data))

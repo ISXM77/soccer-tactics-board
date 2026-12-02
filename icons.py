@@ -20,3 +20,12 @@ class Ball:
         cx, cy = pitch.to_screen(self.x, self.y)
         return (px - cx) ** 2 + (py - cy) ** 2 <= self.radius ** 2
     
+    def to_dict(self):
+        return {
+            "x": self.x,
+            "y": self.y
+        }
+
+    def load_dict(self, data):
+        self.x = data["x"]
+        self.y = data["y"]
