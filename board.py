@@ -27,6 +27,8 @@ class Board:
         self.editing = None
         self.old_number = None
         self.edit_text = ""
+        self.old_name = ""
+        self.edit_mode = "number"
         self.annotations = []
         self.drawing = None
         # Every player from both teams, in the order they're drawn (last = on top)
@@ -41,7 +43,10 @@ class Board:
                 player = self.player_at(event.pos[0], event.pos[1])
                 if player is not None:
                     self.bring_to_front(player)
-                    self.start_editing(player)
+                    if pygame.key.get_mods() & pygame.KMOD_SHIFT:
+                        self.start_editing(player, "name")
+                    else:
+                        self.start_editing(player, "number")
         elif event.type == pygame.MOUSEMOTION:
             if self.dragging is not None:
                 self.dragging.x, self.dragging.y = self.pitch.to_meters(event.pos[0], event.pos[1])
@@ -52,7 +57,10 @@ class Board:
             self.finish_drawing()
         elif event.type == pygame.KEYDOWN:
             if self.editing is not None:
-                self.edit_number(event)
+                if self.edit_mode == "name":
+                    self.edit_name(event)
+                else:
+                    self.edit_number(event)
             elif event.mod & pygame.KMOD_CTRL:
                 if event.key == pygame.K_z:
                     self.undo()
@@ -176,16 +184,23 @@ class Board:
         self.action_panel.draw(surface)
         self.file_panel.draw(surface)
 
-    def start_editing(self, player):
+    def start_editing(self, player, mode):
         self.editing = player
+        self.edit_mode = mode
         self.old_number = player.number
-        self.edit_text = ""
+        self.old_name = player.name
+
+        if mode == "name":
+            self.edit_text = player.name
+        else:
+            self.edit_text = ""
         player.highlighted = True
 
     def stop_editing(self):
         if self.editing is not None:
             self.editing.highlighted = False
             self.editing = None
+            self.edit_text = ""
 
     def edit_number(self, event):
         if event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
@@ -202,3 +217,21 @@ class Board:
         elif event.unicode.isdigit() and len(self.edit_text) < 2:
             self.edit_text += event.unicode
             self.editing.number = int(self.edit_text)
+
+    def edit_name(self, event):
+        if event.key == pygame.K_RETURN:
+            self.editing.name = self.edit_text
+            self.stop_editing()
+
+        elif event.key == pygame.K_ESCAPE:
+            self.editing.name = self.old_name
+            self.stop_editing()
+        
+        elif event.key == pygame.K_BACKSPACE:
+            self.edit_text = self.edit_text[:-1]
+            self.editing.name = self.edit_text
+
+        elif event.unicode.isprintable():
+            if len(self.edit_text) < 20:
+                self.edit_text += event.unicode
+                self.editing.name = self.edit_text
