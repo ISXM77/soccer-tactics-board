@@ -1,7 +1,7 @@
 import pygame 
 from settings import PITCH_LENGTH, PITCH_WIDTH, WHITE
 
-class ball:
+class Ball:
     def __init__(self):
         self.x = PITCH_LENGTH / 2
         self.y = PITCH_WIDTH / 2
