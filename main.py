@@ -51,7 +51,10 @@ def toggle_fullscreen():
 window_size = starting_window_size()
 pygame.display.set_mode(window_size, pygame.RESIZABLE)
 pygame.display.set_caption(APP_NAME)
-canvas = pygame.Surface(CANVAS_SIZE)   # the board is drawn here at full size every frame
+# The board is drawn here at full size every frame. The canvas is made without an
+# alpha (transparency) channel: on macOS the default surface has one, which breaks
+# text and the see-through fades between frames.
+canvas = pygame.Surface(CANVAS_SIZE, 0, 32, (0xFF0000, 0x00FF00, 0x0000FF, 0))
 clock = pygame.time.Clock()
 board = Board(CANVAS_SIZE)
 fullscreen = False

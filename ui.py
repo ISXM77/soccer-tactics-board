@@ -17,6 +17,16 @@ TITLE_HEIGHT = px(24)       # space for a panel's title above its buttons
 FONT_SIZE = px(22)
 SMALL_FONT_SIZE = px(18)
 
+def draw_label(surface, font, label, color, rect):
+    """Centers text in a button. Left/right uses the letters' actual pixels;
+    up/down uses the capital letters, so a y or p hanging below the line
+    doesn't push the whole word up."""
+    text = font.render(label, True, color)
+    ink = text.get_bounding_rect()
+    caps = font.render("H", True, color).get_bounding_rect()
+    surface.blit(text, (rect.centerx - ink.centerx, rect.centery - caps.centery))
+
+
 class TeamPanel:
     def __init__(self, team, other_team, x, title):
         self.team = team
@@ -88,38 +98,76 @@ class TeamPanel:
             pygame.draw.rect(surface, WHITE, rect, BORDER, border_radius = CORNER)
         else:
             pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = CORNER)
-        text = self.font.render(label, True, WHITE)
-        ink = text.get_bounding_rect()
-        surface.blit(text, (rect.centerx - ink.centerx, rect.centery - ink.centery))
+        draw_label(surface, self.font, label, WHITE, rect)
 
 
 TOOL_SELECTED_COLOR = (90, 90, 90)
 
 
-class ButtonBar:
-    """A row of buttons, used for the bar along the bottom of the screen."""
+DISABLED_TEXT = (110, 110, 110)
 
-    def __init__(self, x, y, buttons):
-        # buttons is a list of (name, label, width) for each button, left to right
+
+class ButtonBar:
+    """A row of buttons and text, used for the bar along the bottom of the screen."""
+
+    def __init__(self, x, y, items):
+        # items is a list of (kind, name, label, width), left to right.
+        # kind is "button" or "text". A button labeled "<" or ">" is drawn as an arrow
+        # (a drawn triangle looks the same on every computer, unlike arrow characters).
         self.font = pygame.font.Font(None, FONT_SIZE)
-        self.buttons = []
-        for name, label, width in buttons:
-            self.buttons.append((pygame.Rect(x, y, width, BUTTON_HEIGHT), name, label))
+        self.items = []
+        for kind, name, label, width in items:
+            self.items.append({"kind": kind, "name": name, "label": label,
+                               "rect": pygame.Rect(x, y, width, BUTTON_HEIGHT)})
             x += width + GAP
+        self.disabled = set()   # names of buttons that are grayed out
+
+    @staticmethod
+    def total_width(items):
+        """How wide a bar with these items will be (handy for centering it)."""
+        width = 0
+        for kind, name, label, item_width in items:
+            width += item_width
+        return width + GAP * (len(items) - 1)
+
+    def set_label(self, name, label):
+        for item in self.items:
+            if item["name"] == name:
+                item["label"] = label
+
+    def set_enabled(self, name, enabled):
+        if enabled:
+            self.disabled.discard(name)
+        else:
+            self.disabled.add(name)
 
     def handle_click(self, pos):
         """Returns the name of the button that was clicked, or None."""
-        for rect, name, label in self.buttons:
-            if rect.collidepoint(pos):
-                return name
+        for item in self.items:
+            if item["kind"] == "button" and item["rect"].collidepoint(pos):
+                if item["name"] in self.disabled:
+                    return None
+                return item["name"]
         return None
 
     def draw(self, surface):
-        for rect, name, label in self.buttons:
-            pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = CORNER)
-            text = self.font.render(label, True, WHITE)
-            ink = text.get_bounding_rect()
-            surface.blit(text, (rect.centerx - ink.centerx, rect.centery - ink.centery))
+        for item in self.items:
+            rect = item["rect"]
+            color = WHITE
+            if item["name"] in self.disabled:
+                color = DISABLED_TEXT
+            if item["kind"] == "button":
+                pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = CORNER)
+            if item["label"] in ("<", ">"):
+                size = BUTTON_HEIGHT // 4
+                cx, cy = rect.center
+                if item["label"] == "<":
+                    points = [(cx - size, cy), (cx + size, cy - size), (cx + size, cy + size)]
+                else:
+                    points = [(cx + size, cy), (cx - size, cy - size), (cx - size, cy + size)]
+                pygame.draw.polygon(surface, color, points)
+            elif item["label"]:
+                draw_label(surface, self.font, item["label"], color, rect)
 
 
 class ToolPanel:
@@ -183,6 +231,4 @@ class ToolPanel:
                 pygame.draw.rect(surface, WHITE, rect, BORDER, border_radius = CORNER)
             else:
                 pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = CORNER)
-            text = self.button_font.render(label, True, WHITE)
-            ink = text.get_bounding_rect()
-            surface.blit(text, (rect.centerx - ink.centerx, rect.centery - ink.centery))
+            draw_label(surface, self.button_font, label, WHITE, rect)

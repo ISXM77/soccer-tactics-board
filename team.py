@@ -47,28 +47,38 @@ class Team:
             return GK_PHASE_SHIFTS[phase]
         return PHASE_SHIFTS[phase]
 
-    def to_dict(self):
+    def frame_state(self):
+        """Everything about this team that can change from one frame to the next."""
         players = []
         for player in self.players:
-            players.append(player.to_dict())
-        return {
-            "color": list(self.color),
-            "formation": self.formation,
-            "phase": self.phase,
-            "players": players
-        }
+            players.append([player.x, player.y, player.role])
+        return {"formation": self.formation, "phase": self.phase, "players": players}
+
+    def load_frame_state(self, state):
+        """Moves the team to a frame's setup. Players glide there instead of jumping."""
+        self.formation = state["formation"]
+        self.phase = state["phase"]
+        for i in range(11):
+            x, y, role = state["players"][i]
+            self.players[i].x = x
+            self.players[i].y = y
+            self.players[i].role = role
+
+    def to_dict(self):
+        """What stays the same in every frame: the color and each player's number and name."""
+        players = []
+        for player in self.players:
+            players.append({"number": player.number, "name": player.name})
+        return {"color": list(self.color), "players": players}
 
     def load_dict(self, data):
-        """Updates this team from a saved dict (keeps the same Player objects)."""
-        if data["phase"] not in PHASE_SHIFTS:
-            raise ValueError("unknown phase: " + str(data["phase"]))
+        """Updates the color, numbers, and names from a saved file (keeps the same Player objects)."""
         if len(data["players"]) != 11:
             raise ValueError("a team needs 11 players")
         self.set_color(tuple(data["color"]))
-        self.formation = data["formation"]
-        self.phase = data["phase"]
         for i in range(11):
-            self.players[i].load_dict(data["players"][i])
+            self.players[i].number = int(data["players"][i]["number"])
+            self.players[i].name = str(data["players"][i].get("name", ""))
 
     def set_color(self, color):
         self.color = color

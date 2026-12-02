@@ -19,6 +19,8 @@ GREEN = (34, 139, 34)
 LINE_WIDTH = px(3) // 2 * 2 + 1        # kept odd so each line is centered exactly on its spot
 PLAYER_RADIUS = px(15)
 MOVE_SPEED = 6         # how quickly players glide to a new spot (higher = faster)
+FADE_TIME = 0.6        # seconds for drawings to fade out and in when changing frames
+FRAME_HOLD = 1.5       # seconds Play stays on each frame
 PITCH_LENGTH = 105
 PITCH_WIDTH = 68
 YELLOW = (255, 215, 0)
