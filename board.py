@@ -69,7 +69,7 @@ class Board:
                     self.edit_name(event)
                 else:
                     self.edit_number(event)
-            elif event.mod & pygame.KMOD_CTRL:
+            elif event.mod & (pygame.KMOD_CTRL | pygame.KMOD_META):
                 if event.key == pygame.K_z:
                     self.undo()
                 elif event.key == pygame.K_s:

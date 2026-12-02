@@ -1,7 +1,8 @@
 import pygame
 import math
-from settings import ANNOTATION_COLOR, ARROW_WIDTH, ARROW_HEAD_SIZE, DASH_LENGTH, GAP_LENGTH, ZONE_ALPHA
+from settings import ANNOTATION_COLOR, ARROW_WIDTH, ARROW_HEAD_SIZE, DASH_LENGTH, GAP_LENGTH, ZONE_ALPHA, px
 
+CLICK_TOLERANCE = px(8)
 
 def _draw_arrowhead(surface, color, start, end):
     if start == end:
@@ -96,7 +97,7 @@ class Arrow:
         start = pitch.to_screen(self.start[0], self.start[1])
         end = pitch.to_screen(self.end[0], self.end[1])
 
-        return _near_line(px, py, start, end, 8)
+        return _near_line(px, py, start, end, CLICK_TOLERANCE)
 
     def to_dict(self):
         return {
@@ -127,7 +128,7 @@ class Line:
         start = pitch.to_screen(self.start[0], self.start[1])
         end = pitch.to_screen(self.end[0], self.end[1])
 
-        return _near_line(px, py, start, end, 8)
+        return _near_line(px, py, start, end, CLICK_TOLERANCE)
 
     def to_dict(self):
         return {
