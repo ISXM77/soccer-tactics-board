@@ -87,43 +87,66 @@ TOOL_SELECTED_COLOR = (90, 90, 90)
 
 
 class ToolPanel:
-    def __init__(self, x, y, title, buttons, selectable):
+    def __init__(self, x, y, title, buttons, mode, columns = 1):
         # buttons is a list of (name, label) pairs, e.g. ("run", "Run")
+        # mode is "select" (one button stays selected, like the drawing tools),
+        # "action" (buttons just report the click), or "toggle" (each button turns on and off)
         self.x = x
         self.y = y
         self.title = title
-        self.selectable = selectable
+        self.mode = mode
         self.font = pygame.font.Font(None, 22)
-        self.selected = None
-        if selectable:
-            self.selected = buttons[0][0]
+        self.button_font = self.font
+        if columns > 1:
+            self.button_font = pygame.font.Font(None, 18)   # narrower buttons need smaller text
 
+        self.selected = None
+        if mode == "select":
+            self.selected = buttons[0][0]
+        self.active = set()        # toggle buttons that are currently on
+        if mode == "toggle":
+            for name, label in buttons:
+                self.active.add(name)
+
+        # Lay the buttons out in a grid, filling each row left to right
+        width = (PANEL_WIDTH - 4 * (columns - 1)) // columns
         self.buttons = []
-        button_y = y + 24
-        for name, label in buttons:
-            self.buttons.append((pygame.Rect(x, button_y, PANEL_WIDTH, 26), name, label))
-            button_y += 30
-        self.bottom = button_y
+        for i in range(len(buttons)):
+            name, label = buttons[i]
+            column = i % columns
+            row = i // columns
+            rect = pygame.Rect(x + column * (width + 4), y + 24 + row * 30, width, 26)
+            self.buttons.append((rect, name, label))
+        rows = (len(buttons) + columns - 1) // columns
+        self.bottom = y + 24 + rows * 30
 
     def handle_click(self, pos):
         """Returns the name of the button that was clicked, or None."""
         for rect, name, label in self.buttons:
             if rect.collidepoint(pos):
-                if self.selectable:
+                if self.mode == "select":
                     self.selected = name
+                elif self.mode == "toggle":
+                    if name in self.active:
+                        self.active.remove(name)
+                    else:
+                        self.active.add(name)
                 return name
         return None
+
+    def is_on(self, name):
+        return name in self.active
 
     def draw(self, surface):
         title = self.font.render(self.title, True, WHITE)
         surface.blit(title, (self.x, self.y))
 
         for rect, name, label in self.buttons:
-            if name == self.selected:
+            if name == self.selected or name in self.active:
                 pygame.draw.rect(surface, TOOL_SELECTED_COLOR, rect, border_radius = 4)
                 pygame.draw.rect(surface, WHITE, rect, 2, border_radius = 4)
             else:
                 pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = 4)
-            text = self.font.render(label, True, WHITE)
+            text = self.button_font.render(label, True, WHITE)
             ink = text.get_bounding_rect()
             surface.blit(text, (rect.centerx - ink.centerx, rect.centery - ink.centery))

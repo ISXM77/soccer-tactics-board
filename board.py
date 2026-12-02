@@ -21,9 +21,10 @@ class Board:
         self.home_panel = TeamPanel(self.home, self.away, 8, "HOME")
         self.away_panel = TeamPanel(self.away, self.home, right_x, "AWAY")
         tools_y = self.home_panel.bottom + 10
-        self.tool_panel = ToolPanel(8, tools_y, "TOOLS", [("move", "Move"), ("run", "Run"), ("pass", "Pass"), ("line", "Line"), ("zone", "Zone")], True)
-        self.action_panel = ToolPanel(right_x, tools_y, "EDIT", [("undo", "Undo"), ("clear", "Clear")], False)
-        self.file_panel = ToolPanel(right_x, self.action_panel.bottom + 10, "FILE", [("save", "Save"), ("open", "Open")], False)
+        self.tool_panel = ToolPanel(8, tools_y, "TOOLS", [("move", "Move"), ("run", "Run"), ("pass", "Pass"), ("line", "Line"), ("zone", "Zone")], "select")
+        self.action_panel = ToolPanel(right_x, tools_y, "EDIT", [("undo", "Undo"), ("clear", "Clear")], "action", 2)
+        self.file_panel = ToolPanel(right_x, self.action_panel.bottom + 10, "FILE", [("save", "Save"), ("open", "Open")], "action", 2)
+        self.label_panel = ToolPanel(right_x, self.file_panel.bottom + 10, "LABELS", [("roles", "Role"), ("names", "Name")], "toggle", 2)
         self.file_path = None
         self.dragging = None
         self.editing = None
@@ -79,6 +80,8 @@ class Board:
             self.bring_team_to_front(self.away)
             return
         if self.tool_panel.handle_click(pos) is not None:
+            return
+        if self.label_panel.handle_click(pos) is not None:
             return
         action = self.action_panel.handle_click(pos)
         if action == "undo":
@@ -188,7 +191,12 @@ class Board:
             annotation.draw(surface, self.pitch)
         if self.drawing is not None:
             self.drawing.draw(surface, self.pitch)
+        show_roles = self.label_panel.is_on("roles")
+        show_names = self.label_panel.is_on("names")
         for player in self.draw_order:
+            # Always show the name of the player whose name is being typed
+            typing_name = player is self.editing and self.edit_mode == "name"
+            player.draw(surface, self.pitch, show_roles, show_names or typing_name)
             player.draw(surface, self.pitch)
         self.ball.draw(surface, self.pitch)
         self.home_panel.draw(surface)
@@ -196,6 +204,7 @@ class Board:
         self.tool_panel.draw(surface)
         self.action_panel.draw(surface)
         self.file_panel.draw(surface)
+        self.label_panel.draw(surface)
 
     def start_editing(self, player, mode):
         self.editing = player
@@ -232,7 +241,7 @@ class Board:
             self.editing.number = int(self.edit_text)
 
     def edit_name(self, event):
-        if event.key == pygame.K_RETURN:
+        if event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
             self.editing.name = self.edit_text
             self.stop_editing()
 
