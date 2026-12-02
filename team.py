@@ -1,5 +1,6 @@
 from player import Player
 from formations import FORMATIONS
+from pitch import clamp_to_pitch
 from settings import PITCH_LENGTH, PITCH_WIDTH, PHASE_SHIFTS, GK_PHASE_SHIFTS
 
 class Team:
@@ -35,7 +36,7 @@ class Team:
             direction = -1
         for player in self.players:
             change = self.shift_for(player.role, phase) - self.shift_for(player.role, self.phase)
-            player.x += change * direction
+            player.x, player.y = clamp_to_pitch(player.x + change * direction, player.y)
         self.phase = phase
 
     def shift_for(self, role, phase):

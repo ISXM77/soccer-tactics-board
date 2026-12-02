@@ -1,7 +1,7 @@
 import math
 import os
 import pygame
-from pitch import Pitch
+from pitch import Pitch, clamp_to_pitch
 from team import Team
 from icons import Ball
 from ui import TeamPanel, ToolPanel, PANEL_WIDTH
@@ -52,7 +52,8 @@ class Board:
                         self.start_editing(player, "number")
         elif event.type == pygame.MOUSEMOTION:
             if self.dragging is not None:
-                self.dragging.x, self.dragging.y = self.pitch.to_meters(event.pos[0], event.pos[1])
+                x, y = self.pitch.to_meters(event.pos[0], event.pos[1])
+                self.dragging.x, self.dragging.y = clamp_to_pitch(x, y)
             elif self.drawing is not None:
                 self.drawing.end = self.pitch.to_meters(event.pos[0], event.pos[1])
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:

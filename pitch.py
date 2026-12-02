@@ -1,6 +1,12 @@
 import pygame
 import math
-from settings import WHITE, GREEN, SCALE, LINE_WIDTH
+from settings import WHITE, GREEN, SCALE, LINE_WIDTH, PITCH_LENGTH, PITCH_WIDTH
+
+def clamp_to_pitch(x, y):
+    """Keeps a position (in meters) on the pitch. It can sit on a line, but not go past it."""
+    x = max(0, min(x, PITCH_LENGTH))
+    y = max(0, min(y, PITCH_WIDTH))
+    return x, y
 
 class Pitch:
     def __init__(self, window_size, scale = SCALE):
