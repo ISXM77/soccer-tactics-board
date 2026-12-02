@@ -29,6 +29,23 @@ class Player:
             role_rect.midtop = (center[0], center[1] + PLAYER_RADIUS + 6)
             surface.blit(role_text, role_rect)
 
+    def to_dict(self):
+        return {
+            "x": self.x,
+            "y": self.y,
+            "number": self.number,
+            "name": self.name,
+            "role": self.role
+        }
+
+    def load_dict(self, data):
+        """Updates this player from a saved dict (keeps the same Player object)."""
+        self.x = data["x"]
+        self.y = data["y"]
+        self.number = data["number"]
+        self.name = data.get("name", "")
+        self.role = data.get("role", "")
+
     def contains(self, px, py, pitch):
         cx, cy = pitch.to_screen(self.x, self.y)
         return (px - cx) ** 2 + (py - cy) ** 2 <= PLAYER_RADIUS ** 2

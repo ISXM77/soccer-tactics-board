@@ -44,6 +44,29 @@ class Team:
             return GK_PHASE_SHIFTS[phase]
         return PHASE_SHIFTS[phase]
 
+    def to_dict(self):
+        players = []
+        for player in self.players:
+            players.append(player.to_dict())
+        return {
+            "color": list(self.color),
+            "formation": self.formation,
+            "phase": self.phase,
+            "players": players
+        }
+
+    def load_dict(self, data):
+        """Updates this team from a saved dict (keeps the same Player objects)."""
+        if data["phase"] not in PHASE_SHIFTS:
+            raise ValueError("unknown phase: " + str(data["phase"]))
+        if len(data["players"]) != 11:
+            raise ValueError("a team needs 11 players")
+        self.set_color(tuple(data["color"]))
+        self.formation = data["formation"]
+        self.phase = data["phase"]
+        for i in range(11):
+            self.players[i].load_dict(data["players"][i])
+
     def set_color(self, color):
         self.color = color
         for player in self.players:

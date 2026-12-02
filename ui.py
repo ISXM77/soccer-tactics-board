@@ -103,6 +103,7 @@ class ToolPanel:
         for name, label in buttons:
             self.buttons.append((pygame.Rect(x, button_y, PANEL_WIDTH, 26), name, label))
             button_y += 30
+        self.bottom = button_y
 
     def handle_click(self, pos):
         """Returns the name of the button that was clicked, or None."""

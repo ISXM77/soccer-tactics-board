@@ -1,9 +1,11 @@
 import math
+import os
 import pygame
 from pitch import Pitch
 from team import Team
 from ui import TeamPanel, ToolPanel, PANEL_WIDTH
-from annotations import Arrow, Line, Zone
+from annotations import Arrow, Line, Zone, annotation_from_dict
+from save_load import ask_save_path, ask_open_path, save_board, load_board
 from settings import HOME_COLOR, AWAY_COLOR
 
 MIN_ANNOTATION_LENGTH = 1   # meters; anything shorter is treated as a plain click
@@ -19,6 +21,8 @@ class Board:
         tools_y = self.home_panel.bottom + 10
         self.tool_panel = ToolPanel(8, tools_y, "TOOLS", [("move", "Move"), ("run", "Run"), ("pass", "Pass"), ("line", "Line"), ("zone", "Zone")], True)
         self.action_panel = ToolPanel(right_x, tools_y, "EDIT", [("undo", "Undo"), ("clear", "Clear")], False)
+        self.file_panel = ToolPanel(right_x, self.action_panel.bottom + 10, "FILE", [("save", "Save"), ("open", "Open")], False)
+        self.file_path = None
         self.dragging = None
         self.editing = None
         self.old_number = None
@@ -49,8 +53,13 @@ class Board:
         elif event.type == pygame.KEYDOWN:
             if self.editing is not None:
                 self.edit_number(event)
-            elif event.key == pygame.K_z and event.mod & pygame.KMOD_CTRL:
-                self.undo()
+            elif event.mod & pygame.KMOD_CTRL:
+                if event.key == pygame.K_z:
+                    self.undo()
+                elif event.key == pygame.K_s:
+                    self.save_file()
+                elif event.key == pygame.K_o:
+                    self.open_file()
 
     def left_click(self, pos):
         if self.home_panel.handle_click(pos):
@@ -67,6 +76,13 @@ class Board:
             return
         if action == "clear":
             self.annotations = []
+            return
+        file_action = self.file_panel.handle_click(pos)
+        if file_action == "save":
+            self.save_file()
+            return
+        if file_action == "open":
+            self.open_file()
             return
 
         if self.tool_panel.selected == "move":
@@ -96,6 +112,42 @@ class Board:
         if len(self.annotations) > 0:
             self.annotations.pop()
 
+    def save_file(self):
+        path = ask_save_path(self.file_path)
+        if path and save_board(self, path):
+            self.set_file_path(path)
+
+    def open_file(self):
+        path = ask_open_path(self.file_path)
+        if path and load_board(self, path):
+            self.set_file_path(path)
+
+    def set_file_path(self, path):
+        self.file_path = path
+        pygame.display.set_caption("Tactics Board - " + os.path.basename(path))
+
+    def to_dict(self):
+        annotations = []
+        for annotation in self.annotations:
+            annotations.append(annotation.to_dict())
+        return {
+            "version": 1,
+            "home": self.home.to_dict(),
+            "away": self.away.to_dict(),
+            "annotations": annotations
+        }
+
+    def load_dict(self, data):
+        self.stop_editing()
+        self.dragging = None
+        self.drawing = None
+        self.home.load_dict(data["home"])
+        self.away.load_dict(data["away"])
+        annotations = []
+        for annotation_data in data["annotations"]:
+            annotations.append(annotation_from_dict(annotation_data))
+        self.annotations = annotations
+
     def bring_to_front(self, player):
         self.draw_order.remove(player)
         self.draw_order.append(player)
@@ -122,6 +174,7 @@ class Board:
         self.away_panel.draw(surface)
         self.tool_panel.draw(surface)
         self.action_panel.draw(surface)
+        self.file_panel.draw(surface)
 
     def start_editing(self, player):
         self.editing = player
