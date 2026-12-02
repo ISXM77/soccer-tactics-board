@@ -7,8 +7,9 @@ from icons import Ball
 from ui import TeamPanel, ToolPanel, ButtonBar, PANEL_WIDTH, BUTTON_HEIGHT
 from annotations import Arrow, Line, Zone
 from frames import frame_to_dict, frame_from_dict, upgrade_v1
+from help_screen import HelpOverlay
 from save_load import ask_save_path, ask_open_path, save_board, load_board, ask_png_path, export_png
-from settings import APP_NAME, HOME_COLOR, AWAY_COLOR, BAR_HEIGHT, FADE_TIME, FRAME_HOLD, px
+from settings import APP_NAME, HOME_COLOR, AWAY_COLOR, BAR_HEIGHT, FADE_TIME, FRAME_HOLD, LINE_WIDTH, px
 
 MIN_ANNOTATION_LENGTH = 1   # meters; anything shorter is treated as a plain click
 PICTURE_MARGIN = px(30)     # grass around the pitch in an exported picture
@@ -44,8 +45,13 @@ class Board:
         ]
         frame_bar_x = self.pitch.CENTER[0] - ButtonBar.total_width(frame_items) // 2
         self.frame_bar = ButtonBar(frame_bar_x, bar_y, frame_items)
+        # ? under the pitch's left corner and Export PNG under its right corner
+        # (lined up with the outside edge of the white lines)
+        edge = LINE_WIDTH // 2
+        self.help_bar = ButtonBar(self.pitch.LEFT - edge, bar_y, [("button", "help", "?", BUTTON_HEIGHT)])
         export_width = px(110)
-        self.export_bar = ButtonBar(right_x - px(10) - export_width, bar_y, [("button", "export", "Export PNG", export_width)])
+        self.export_bar = ButtonBar(self.pitch.RIGHT + edge + 1 - export_width, bar_y, [("button", "export", "Export PNG", export_width)])
+        self.help = HelpOverlay(window_size, self.pitch.CENTER)
 
         self.file_path = None
         self.export_path = None
@@ -72,6 +78,8 @@ class Board:
         self.fade_layer = None       # see-through surface used to draw fading drawings
 
     def handle_event(self, event):
+        if self.help.handle_event(event):
+            return   # the help screen is showing, and it takes every click and key
         if event.type == pygame.MOUSEBUTTONDOWN:
             was_playing = self.playing
             self.playing = False     # any click stops playback (the Play button can restart it)
@@ -113,6 +121,8 @@ class Board:
                     self.open_file()
                 elif event.key == pygame.K_e:
                     self.export_picture()
+            elif event.key == pygame.K_F1 or event.unicode == "?":
+                self.open_help()
             elif event.key == pygame.K_LEFT:
                 self.playing = False
                 self.go_to_frame(self.current - 1)
@@ -167,6 +177,9 @@ class Board:
         if self.export_bar.handle_click(pos) == "export":
             self.export_picture()
             return
+        if self.help_bar.handle_click(pos) == "help":
+            self.open_help()
+            return
 
         if self.tool_panel.selected == "move":
             if self.ball.contains(pos[0], pos[1], self.pitch):
@@ -204,6 +217,14 @@ class Board:
             if annotation.contains(pos[0], pos[1], self.pitch):
                 self.annotations.remove(annotation)
                 return
+
+    def open_help(self):
+        """Stops anything in progress and shows the help screen."""
+        self.playing = False
+        self.stop_editing()
+        self.dragging = None
+        self.drawing = None
+        self.help.open()
 
     # ---------- Frames ----------
 
@@ -378,6 +399,7 @@ class Board:
     def draw(self, surface):
         self.draw_scene(surface, self.pitch)
         self.draw_ui(surface)
+        self.help.draw(surface)   # on top of everything (only while it's open)
 
     def draw_scene(self, surface, pitch):
         """The pitch and everything on it. Also used for exported pictures."""
@@ -442,6 +464,7 @@ class Board:
         self.update_frame_bar()
         self.frame_bar.draw(surface)
         self.export_bar.draw(surface)
+        self.help_bar.draw(surface)
 
     def start_editing(self, player, mode):
         self.editing = player
