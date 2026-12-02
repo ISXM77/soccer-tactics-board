@@ -50,6 +50,8 @@ class Board:
                         self.start_editing(player, "name")
                     else:
                         self.start_editing(player, "number")
+                else:
+                        self.delete_annotation(event.pos)
         elif event.type == pygame.MOUSEMOTION:
             if self.dragging is not None:
                 x, y = self.pitch.to_meters(event.pos[0], event.pos[1])
@@ -130,6 +132,13 @@ class Board:
     def undo(self):
         if len(self.annotations) > 0:
             self.annotations.pop()
+
+
+    def delete_annotation(self, pos):
+        for annotation in reversed(self.annotations):
+            if annotation.contains(pos[0], pos[1], self.pitch):
+                self.annotations.remove(annotation)
+                return
 
     def save_file(self):
         path = ask_save_path(self.file_path)

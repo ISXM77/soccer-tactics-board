@@ -168,8 +168,8 @@ class Zone:
 
 
     def contains(self, px, py, pitch):
-        center = pitch.to_screen(self.start[0], self.start[1()])
-        end = pitch.to_screen(self.end[0], self.end[1()])
+        center = pitch.to_screen(self.start[0], self.start[1])
+        end = pitch.to_screen(self.end[0], self.end[1])
 
         radius = math.dist(center, end)
         distance = math.dist((px, py), center)
