@@ -11,6 +11,7 @@ class Player:
         self.highlighted = False
         self.role = ""
         self.role_font = pygame.font.Font(None, 18)
+        self.name_font = pygame.font.Font(None, 18)
 
     def draw(self, surface, pitch):
         center = pitch.to_screen(self.x, self.y)
@@ -28,6 +29,12 @@ class Player:
             role_rect = role_text.get_rect()
             role_rect.midtop = (center[0], center[1] + PLAYER_RADIUS + 6)
             surface.blit(role_text, role_rect)
+
+            if self.name:
+                name_text = self.name_font.render(self.name, True, WHITE)
+                name_rect = name_text.get_rect()
+                name_rect.midbottom = (center[0], center[1] - PLAYER_RADIUS - 6)
+                surface.blit(name_text, name_rect)
 
     def to_dict(self):
         return {
