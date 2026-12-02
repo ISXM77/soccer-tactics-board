@@ -1,17 +1,46 @@
 import json
 import os
-import tkinter as tk
-from tkinter import filedialog, messagebox
+import subprocess
+import sys
+import time
+import pygame
 
-FILE_TYPES = [("Game plan", "*.json"), ("All files", "*.*")]
+# The Save As / Open windows come from file_dialog.py, run as a separate program.
+# tkinter and pygame crash on macOS if they run in the same program.
+DIALOG_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "file_dialog.py")
 
 
-def _hidden_window():
-    """tkinter needs a main window before it can show a dialog. This one stays hidden."""
-    root = tk.Tk()
-    root.withdraw()
-    root.attributes("-topmost", True)   # open the dialog in front of the pygame window
-    return root
+def _run_dialog(args):
+    """Runs file_dialog.py with the given arguments and returns what it prints.
+    While the window is open, keeps the pygame window responding."""
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"   # so file names with accents come through correctly
+    try:
+        process = subprocess.Popen(
+            [sys.executable, DIALOG_SCRIPT] + args,
+            stdout = subprocess.PIPE,
+            stderr = subprocess.PIPE,
+            text = True,
+            encoding = "utf-8",
+            env = env,
+        )
+    except OSError as error:
+        print("Couldn't open the file window:", error)
+        return ""
+
+    while process.poll() is None:
+        pygame.event.pump()   # without this, the board shows as "Not Responding"
+        time.sleep(0.05)
+    output, errors = process.communicate()
+
+    # Ignore any clicks or key presses on the board while the window was open
+    pygame.event.clear([pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.KEYDOWN, pygame.KEYUP])
+
+    if process.returncode != 0:
+        print("The file window had a problem:")
+        print(errors)
+        return ""
+    return output.rstrip("\r\n")
 
 
 def _folder_and_name(path):
@@ -23,37 +52,17 @@ def _folder_and_name(path):
 def ask_save_path(current_path = None):
     """Shows a Save As window. Returns the chosen path, or "" if the user cancels."""
     folder, name = _folder_and_name(current_path)
-    root = _hidden_window()
-    path = filedialog.asksaveasfilename(
-        parent = root,
-        title = "Save game plan",
-        defaultextension = ".json",
-        filetypes = FILE_TYPES,
-        initialdir = folder,
-        initialfile = name,
-    )
-    root.destroy()
-    return path
+    return _run_dialog(["save", folder, name])
 
 
 def ask_open_path(current_path = None):
     """Shows an Open window. Returns the chosen path, or "" if the user cancels."""
     folder, name = _folder_and_name(current_path)
-    root = _hidden_window()
-    path = filedialog.askopenfilename(
-        parent = root,
-        title = "Open game plan",
-        filetypes = FILE_TYPES,
-        initialdir = folder,
-    )
-    root.destroy()
-    return path
+    return _run_dialog(["open", folder])
 
 
 def _show_error(title, message):
-    root = _hidden_window()
-    messagebox.showerror(title, message, parent = root)
-    root.destroy()
+    _run_dialog(["error", title, message])
 
 
 def save_board(board, path):
