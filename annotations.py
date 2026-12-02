@@ -54,6 +54,27 @@ def _draw_dashed_line(surface, color, start, end):
         current += DASH_LENGTH + GAP_LENGTH
 
 
+def _near_line(px, py, start, end, tolerance):
+        dx = end[0] - start[0]
+        dy = end[1] - start[1]
+
+        length_squared = dx * dx + dy * dy
+
+        if length_squared == 0:
+            return math.dist((px, py), start) <= tolerance
+
+        t = ((px - start[0]) * dx + (py - start[1]) * dy) / length_squared
+        
+        t = max(0, min(1, t))
+
+        closest_x = start[0] + t * dx
+        closest_y = start[1] + t * dy
+
+        distance = math.dist((px, py), (closest_x, closest_y))
+
+        return distance <= tolerance
+
+
 class Arrow:
     def __init__(self, start, end, style = "run"):
         self.start = start
@@ -69,6 +90,13 @@ class Arrow:
         else:
             pygame.draw.line(surface, ANNOTATION_COLOR, start, end, ARROW_WIDTH)
         _draw_arrowhead(surface, ANNOTATION_COLOR, start, end)
+
+
+    def contains(self, px, py, pitch):
+        start = pitch.to_screen(self.start[0], self.start[1])
+        end = pitch.to_screen(self.end[0], self.end[1])
+
+        return _near_line(px, py, start, end, 8)
 
     def to_dict(self):
         return {
@@ -93,6 +121,13 @@ class Line:
         end = pitch.to_screen(self.end[0], self.end[1])
 
         pygame.draw.line(surface, ANNOTATION_COLOR, start, end, ARROW_WIDTH)
+
+
+    def contains(self, px, py, pitch):
+        start = pitch.to_screen(self.start[0], self.start[1])
+        end = pitch.to_screen(self.end[0], self.end[1])
+
+        return _near_line(px, py, start, end, 8)
 
     def to_dict(self):
         return {
@@ -131,6 +166,15 @@ class Zone:
 
         pygame.draw.circle(surface, ANNOTATION_COLOR, center, radius, ARROW_WIDTH)
 
+
+    def contains(self, px, py, pitch):
+        center = pitch.to_screen(self.start[0], self.start[1()])
+        end = pitch.to_screen(self.end[0], self.end[1()])
+
+        radius = math.dist(center, end)
+        distance = math.dist((px, py), center)
+        return distance <= radius
+    
     def to_dict(self):
         return {
             "type": "zone",
