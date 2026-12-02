@@ -18,9 +18,16 @@ def main():
 
     # tkinter needs a main window before it can show a dialog. This one stays hidden.
     root = tk.Tk()
-    root.withdraw()
+
+    if sys.platform == "darwin":
+        root.geometry("1x1+200+100")
+        root.attributes("-alpha", 0.0)
+        root.update()
+        root.lift()
+        root.focus_force()
+    else:
+        root.withdraw()
     root.attributes("-topmost", True)   # open in front of the pygame window
-    root.lift()
     root.update()
 
     result = ""

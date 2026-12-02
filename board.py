@@ -3,6 +3,7 @@ import os
 import pygame
 from pitch import Pitch
 from team import Team
+from icons import Ball
 from ui import TeamPanel, ToolPanel, PANEL_WIDTH
 from annotations import Arrow, Line, Zone, annotation_from_dict
 from save_load import ask_save_path, ask_open_path, save_board, load_board
@@ -15,6 +16,7 @@ class Board:
         self.pitch = Pitch(window_size)
         self.home = Team(HOME_COLOR, "left", "4-4-2")
         self.away = Team(AWAY_COLOR, "right", "4-4-2")
+        self.ball = Ball()
         right_x = window_size[0] - 8 - PANEL_WIDTH
         self.home_panel = TeamPanel(self.home, self.away, 8, "HOME")
         self.away_panel = TeamPanel(self.away, self.home, right_x, "AWAY")
@@ -97,9 +99,12 @@ class Board:
             return
 
         if self.tool_panel.selected == "move":
-            self.dragging = self.player_at(pos[0], pos[1])
-            if self.dragging is not None:
-                self.bring_to_front(self.dragging)
+            if self.ball.contains(pos[0], pos[1], self.pitch):
+                self.dragging = self.ball
+            else:
+                self.dragging = self.player_at(pos[0], pos[1])
+                if self.dragging is not None:
+                     self.bring_to_front(self.dragging)
         else:
             start = self.pitch.to_meters(pos[0], pos[1])
             self.drawing = self.new_annotation(self.tool_panel.selected, start)
@@ -185,6 +190,8 @@ class Board:
             # Always show the name of the player whose name is being typed
             typing_name = player is self.editing and self.edit_mode == "name"
             player.draw(surface, self.pitch, show_roles, show_names or typing_name)
+            player.draw(surface, self.pitch)
+        self.ball.draw(surface, self.pitch)
         self.home_panel.draw(surface)
         self.away_panel.draw(surface)
         self.tool_panel.draw(surface)
