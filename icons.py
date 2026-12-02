@@ -1,12 +1,12 @@
 import pygame
 import math
-from settings import PITCH_LENGTH, PITCH_WIDTH, WHITE
+from settings import PITCH_LENGTH, PITCH_WIDTH, WHITE, px
 
 class Ball:
     def __init__(self):
         self.x = PITCH_LENGTH / 2
         self.y = PITCH_WIDTH / 2
-        self.radius = 10
+        self.radius = px(10)
         self.color = WHITE
 
     def draw(self, surface, pitch):
@@ -29,13 +29,13 @@ class Ball:
 
             pygame.draw.line(surface, black,
                              (int(x), int(y)),
-                             (int(outer_x), int(outer_y)), 1)
+                             (int(outer_x), int(outer_y)), px(1))
             
             pygame.draw.circle(surface, black,
-                               (int(outer_x), int(outer_y)), 2)
+                               (int(outer_x), int(outer_y)), px(2))
             
         pygame.draw.polygon(surface, black, points)
-        pygame.draw.circle(surface, black, center, self.radius, 1)
+        pygame.draw.circle(surface, black, center, self.radius, px(1))
 
 
     def contains(self, px, py, pitch):

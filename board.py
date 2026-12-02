@@ -7,7 +7,7 @@ from icons import Ball
 from ui import TeamPanel, ToolPanel, PANEL_WIDTH
 from annotations import Arrow, Line, Zone, annotation_from_dict
 from save_load import ask_save_path, ask_open_path, save_board, load_board
-from settings import APP_NAME, HOME_COLOR, AWAY_COLOR
+from settings import APP_NAME, HOME_COLOR, AWAY_COLOR, px
 
 MIN_ANNOTATION_LENGTH = 1   # meters; anything shorter is treated as a plain click
 
@@ -17,14 +17,14 @@ class Board:
         self.home = Team(HOME_COLOR, "left", "4-4-2")
         self.away = Team(AWAY_COLOR, "right", "4-4-2")
         self.ball = Ball()
-        right_x = window_size[0] - 8 - PANEL_WIDTH
-        self.home_panel = TeamPanel(self.home, self.away, 8, "HOME")
+        right_x = window_size[0] - px(8) - PANEL_WIDTH
+        self.home_panel = TeamPanel(self.home, self.away, px(8), "HOME")
         self.away_panel = TeamPanel(self.away, self.home, right_x, "AWAY")
-        tools_y = self.home_panel.bottom + 10
-        self.tool_panel = ToolPanel(8, tools_y, "TOOLS", [("move", "Move"), ("run", "Run"), ("pass", "Pass"), ("line", "Line"), ("zone", "Zone")], "select")
+        tools_y = self.home_panel.bottom + px(10)
+        self.tool_panel = ToolPanel(px(8), tools_y, "TOOLS", [("move", "Move"), ("run", "Run"), ("pass", "Pass"), ("line", "Line"), ("zone", "Zone")], "select")
         self.action_panel = ToolPanel(right_x, tools_y, "EDIT", [("undo", "Undo"), ("clear", "Clear")], "action", 2)
-        self.file_panel = ToolPanel(right_x, self.action_panel.bottom + 10, "FILE", [("save", "Save"), ("open", "Open")], "action", 2)
-        self.label_panel = ToolPanel(right_x, self.file_panel.bottom + 10, "LABELS", [("roles", "Role"), ("names", "Name")], "toggle", 2)
+        self.file_panel = ToolPanel(right_x, self.action_panel.bottom + px(10), "FILE", [("save", "Save"), ("open", "Open")], "action", 2)
+        self.label_panel = ToolPanel(right_x, self.file_panel.bottom + px(10), "LABELS", [("roles", "Role"), ("names", "Name")], "toggle", 2)
         self.file_path = None
         self.dragging = None
         self.editing = None

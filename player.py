@@ -1,5 +1,9 @@
 import pygame
-from settings import WHITE, PLAYER_RADIUS, YELLOW, LABEL_COLOR, MOVE_SPEED
+import pygame.gfxdraw
+from settings import WHITE, PLAYER_RADIUS, YELLOW, LABEL_COLOR, MOVE_SPEED, px
+
+OUTLINE_WIDTH = px(2)
+LABEL_GAP = px(6)       # space between the circle and the role/name text
 class Player:
     def __init__(self, number, color, name = ""):
         self.x = 0
@@ -11,11 +15,11 @@ class Player:
         self.number = number
         self.name = name
         self.color = color
-        self.font = pygame.font.Font(None, 24)
+        self.font = pygame.font.Font(None, px(24))
         self.highlighted = False
         self.role = ""
-        self.role_font = pygame.font.Font(None, 18)
-        self.name_font = pygame.font.Font(None, 18)
+        self.role_font = pygame.font.Font(None, px(18))
+        self.name_font = pygame.font.Font(None, px(18))
 
     def snap(self):
         """Jumps the drawn position straight to the real one, with no gliding."""
@@ -31,10 +35,16 @@ class Player:
     def draw(self, surface, pitch, show_role = True, show_name = True):
         center = pitch.to_screen(self.draw_x, self.draw_y)
 
-        pygame.draw.circle(surface, self.color, center, PLAYER_RADIUS)
-        pygame.draw.circle(surface, WHITE, center, PLAYER_RADIUS, 2)
+        # A white circle with a smaller team-colored circle on top makes the outline.
+        # gfxdraw's aacircle smooths (anti-aliases) each edge so it isn't jagged.
+        cx, cy = center
+        inner = PLAYER_RADIUS - OUTLINE_WIDTH
+        pygame.gfxdraw.filled_circle(surface, cx, cy, PLAYER_RADIUS, WHITE)
+        pygame.gfxdraw.aacircle(surface, cx, cy, PLAYER_RADIUS, WHITE)
+        pygame.gfxdraw.filled_circle(surface, cx, cy, inner, self.color)
+        pygame.gfxdraw.aacircle(surface, cx, cy, inner, self.color)
         if self.highlighted:
-            pygame.draw.circle(surface, YELLOW, center, PLAYER_RADIUS + 4, 3)
+            pygame.draw.circle(surface, YELLOW, center, PLAYER_RADIUS + px(4), px(3))
 
         text = self.font.render(str(self.number), True, WHITE)
         ink = text.get_bounding_rect()
@@ -43,13 +53,13 @@ class Player:
         if show_role and self.role:
             role_text = self.role_font.render(self.role, True, LABEL_COLOR)
             role_rect = role_text.get_rect()
-            role_rect.midtop = (center[0], center[1] + PLAYER_RADIUS + 6)
+            role_rect.midtop = (center[0], center[1] + PLAYER_RADIUS + LABEL_GAP)
             surface.blit(role_text, role_rect)
 
         if show_name and self.name:
             name_text = self.name_font.render(self.name, True, LABEL_COLOR)
             name_rect = name_text.get_rect()
-            name_rect.midbottom = (center[0], center[1] - PLAYER_RADIUS - 6)
+            name_rect.midbottom = (center[0], center[1] - PLAYER_RADIUS - LABEL_GAP)
             surface.blit(name_text, name_rect)
 
     def to_dict(self):

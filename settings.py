@@ -1,11 +1,22 @@
 APP_NAME = "Soccer Tactics Board"
-WINDOW_SIZE = (1280, 720)
-SCALE = 10
+
+# Everything is drawn onto a 1920x1080 canvas, which is then scaled to fit the window.
+# The sizes below were first designed at 1280x720, so px() scales them up to match.
+CANVAS_SIZE = (1920, 1080)
+UI_SCALE = CANVAS_SIZE[1] / 720
+
+
+def px(size):
+    """Converts a size designed for 1280x720 to the canvas size."""
+    return round(size * UI_SCALE)
+
+
+SCALE = px(10)                          # pixels per meter
 FPS = 60
 WHITE = (255, 255, 255)
 GREEN = (34, 139, 34)
-LINE_WIDTH = 3
-PLAYER_RADIUS = 15
+LINE_WIDTH = px(3) // 2 * 2 + 1        # kept odd so each line is centered exactly on its spot
+PLAYER_RADIUS = px(15)
 MOVE_SPEED = 6         # how quickly players glide to a new spot (higher = faster)
 PITCH_LENGTH = 105
 PITCH_WIDTH = 68
@@ -24,10 +35,10 @@ AWAY_COLOR = TEAM_COLORS[0]
 
 # Annotation settings 
 ANNOTATION_COLOR = YELLOW
-ARROW_WIDTH = 3
-ARROW_HEAD_SIZE = 12
-DASH_LENGTH = 10
-GAP_LENGTH = 6
+ARROW_WIDTH = px(3)
+ARROW_HEAD_SIZE = px(12)
+DASH_LENGTH = px(10)
+GAP_LENGTH = px(6)
 ZONE_ALPHA = 60
 
 # How far forward in m each phase moves the team from its orig formation

@@ -1,9 +1,21 @@
 import pygame
 from formations import FORMATIONS
-from settings import WHITE, TEAM_COLORS
+from settings import WHITE, TEAM_COLORS, px
 
-PANEL_WIDTH = 80
 BUTTON_COLOR = (40, 40, 40)
+
+# Sizes (designed at 1280x720, scaled with px())
+PANEL_WIDTH = px(80)
+BUTTON_HEIGHT = px(26)
+BUTTON_STEP = px(30)        # one button plus the gap below it
+SWATCH_SIZE = px(24)
+SWATCH_STEP = px(28)
+GAP = px(4)                 # gap between side-by-side buttons
+CORNER = px(4)              # rounded-corner radius
+BORDER = px(2)              # outline width of a selected button
+TITLE_HEIGHT = px(24)       # space for a panel's title above its buttons
+FONT_SIZE = px(22)
+SMALL_FONT_SIZE = px(18)
 
 class TeamPanel:
     def __init__(self, team, other_team, x, title):
@@ -11,28 +23,27 @@ class TeamPanel:
         self.other_team = other_team
         self.x = x
         self.title = title
-        self.font = pygame.font.Font(None, 22)
-
+        self.font = pygame.font.Font(None, FONT_SIZE)
 
         self.formation_buttons = []
-        y = 40
+        y = px(40)
         for name in FORMATIONS:
-            self.formation_buttons.append((pygame.Rect(x, y, PANEL_WIDTH, 26), name))
-            y += 30
+            self.formation_buttons.append((pygame.Rect(x, y, PANEL_WIDTH, BUTTON_HEIGHT), name))
+            y += BUTTON_STEP
 
         self.color_buttons = []
-        y += 20
+        y += px(20)
         for i in range(len(TEAM_COLORS)):
-            rect = pygame.Rect(x + (i % 3) * 28, y + (i // 3) * 28, 24, 24)
+            rect = pygame.Rect(x + (i % 3) * SWATCH_STEP, y + (i // 3) * SWATCH_STEP, SWATCH_SIZE, SWATCH_SIZE)
             self.color_buttons.append((rect, TEAM_COLORS[i]))
 
         # Attack / Neutral / Defend buttons below the color swatches
         self.phase_buttons = []
         color_rows = (len(TEAM_COLORS) + 2) // 3
-        y += color_rows * 28 + 10
+        y += color_rows * SWATCH_STEP + px(10)
         for phase, label in [("attacking", "Attack"), ("neutral", "Neutral"), ("defensive", "Defend")]:
-            self.phase_buttons.append((pygame.Rect(x, y, PANEL_WIDTH, 26), phase, label))
-            y += 30
+            self.phase_buttons.append((pygame.Rect(x, y, PANEL_WIDTH, BUTTON_HEIGHT), phase, label))
+            y += BUTTON_STEP
         self.bottom = y
 
     def handle_click(self, pos):
@@ -54,7 +65,7 @@ class TeamPanel:
 
     def draw(self, surface):
         title = self.font.render(self.title, True, WHITE)
-        surface.blit(title, (self.x, 16))
+        surface.blit(title, (self.x, px(16)))
 
         for rect, name in self.formation_buttons:
             self._draw_button(surface, rect, name, name == self.team.formation)
@@ -63,21 +74,20 @@ class TeamPanel:
             self._draw_button(surface, rect, label, phase == self.team.phase)
 
         for rect, color in self.color_buttons:
-            pygame.draw.rect(surface, color, rect, border_radius = 4)
+            pygame.draw.rect(surface, color, rect, border_radius = CORNER)
             if color == self.team.color:
-                pygame.draw.rect(surface, WHITE, rect, 2, border_radius = 4)
+                pygame.draw.rect(surface, WHITE, rect, BORDER, border_radius = CORNER)
             elif color == self.other_team.color:
-
-                inner = rect.inflate(-10, -10)
-                pygame.draw.line(surface, WHITE, inner.topleft, inner.bottomright, 2)
-                pygame.draw.line(surface, WHITE, inner.bottomleft, inner.topright, 2)
+                inner = rect.inflate(-px(10), -px(10))
+                pygame.draw.line(surface, WHITE, inner.topleft, inner.bottomright, BORDER)
+                pygame.draw.line(surface, WHITE, inner.bottomleft, inner.topright, BORDER)
 
     def _draw_button(self, surface, rect, label, selected):
         if selected:
-            pygame.draw.rect(surface, self.team.color, rect, border_radius = 4)
-            pygame.draw.rect(surface, WHITE, rect, 2, border_radius = 4)
+            pygame.draw.rect(surface, self.team.color, rect, border_radius = CORNER)
+            pygame.draw.rect(surface, WHITE, rect, BORDER, border_radius = CORNER)
         else:
-            pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = 4)
+            pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = CORNER)
         text = self.font.render(label, True, WHITE)
         ink = text.get_bounding_rect()
         surface.blit(text, (rect.centerx - ink.centerx, rect.centery - ink.centery))
@@ -95,10 +105,10 @@ class ToolPanel:
         self.y = y
         self.title = title
         self.mode = mode
-        self.font = pygame.font.Font(None, 22)
+        self.font = pygame.font.Font(None, FONT_SIZE)
         self.button_font = self.font
         if columns > 1:
-            self.button_font = pygame.font.Font(None, 18)   # narrower buttons need smaller text
+            self.button_font = pygame.font.Font(None, SMALL_FONT_SIZE)   # narrower buttons need smaller text
 
         self.selected = None
         if mode == "select":
@@ -109,16 +119,16 @@ class ToolPanel:
                 self.active.add(name)
 
         # Lay the buttons out in a grid, filling each row left to right
-        width = (PANEL_WIDTH - 4 * (columns - 1)) // columns
+        width = (PANEL_WIDTH - GAP * (columns - 1)) // columns
         self.buttons = []
         for i in range(len(buttons)):
             name, label = buttons[i]
             column = i % columns
             row = i // columns
-            rect = pygame.Rect(x + column * (width + 4), y + 24 + row * 30, width, 26)
+            rect = pygame.Rect(x + column * (width + GAP), y + TITLE_HEIGHT + row * BUTTON_STEP, width, BUTTON_HEIGHT)
             self.buttons.append((rect, name, label))
         rows = (len(buttons) + columns - 1) // columns
-        self.bottom = y + 24 + rows * 30
+        self.bottom = y + TITLE_HEIGHT + rows * BUTTON_STEP
 
     def handle_click(self, pos):
         """Returns the name of the button that was clicked, or None."""
@@ -143,10 +153,10 @@ class ToolPanel:
 
         for rect, name, label in self.buttons:
             if name == self.selected or name in self.active:
-                pygame.draw.rect(surface, TOOL_SELECTED_COLOR, rect, border_radius = 4)
-                pygame.draw.rect(surface, WHITE, rect, 2, border_radius = 4)
+                pygame.draw.rect(surface, TOOL_SELECTED_COLOR, rect, border_radius = CORNER)
+                pygame.draw.rect(surface, WHITE, rect, BORDER, border_radius = CORNER)
             else:
-                pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = 4)
+                pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = CORNER)
             text = self.button_font.render(label, True, WHITE)
             ink = text.get_bounding_rect()
             surface.blit(text, (rect.centerx - ink.centerx, rect.centery - ink.centery))
