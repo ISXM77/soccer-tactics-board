@@ -1,5 +1,5 @@
 import pygame
-from settings import WHITE, PLAYER_RADIUS, YELLOW
+from settings import WHITE, PLAYER_RADIUS, YELLOW, LABEL_COLOR
 class Player:
     def __init__(self, number, color, name = ""):
         self.x = 0
@@ -13,7 +13,7 @@ class Player:
         self.role_font = pygame.font.Font(None, 18)
         self.name_font = pygame.font.Font(None, 18)
 
-    def draw(self, surface, pitch):
+    def draw(self, surface, pitch, show_role = True, show_name = True):
         center = pitch.to_screen(self.x, self.y)
 
         pygame.draw.circle(surface, self.color, center, PLAYER_RADIUS)
@@ -24,17 +24,18 @@ class Player:
         text = self.font.render(str(self.number), True, WHITE)
         ink = text.get_bounding_rect()
         surface.blit(text, (center[0] - ink.centerx, center[1] - ink.centery))
-        if self.role:
-            role_text = self.role_font.render(self.role, True, WHITE)
+
+        if show_role and self.role:
+            role_text = self.role_font.render(self.role, True, LABEL_COLOR)
             role_rect = role_text.get_rect()
             role_rect.midtop = (center[0], center[1] + PLAYER_RADIUS + 6)
             surface.blit(role_text, role_rect)
 
-            if self.name:
-                name_text = self.name_font.render(self.name, True, WHITE)
-                name_rect = name_text.get_rect()
-                name_rect.midbottom = (center[0], center[1] - PLAYER_RADIUS - 6)
-                surface.blit(name_text, name_rect)
+        if show_name and self.name:
+            name_text = self.name_font.render(self.name, True, LABEL_COLOR)
+            name_rect = name_text.get_rect()
+            name_rect.midbottom = (center[0], center[1] - PLAYER_RADIUS - 6)
+            surface.blit(name_text, name_rect)
 
     def to_dict(self):
         return {

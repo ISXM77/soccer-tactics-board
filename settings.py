@@ -8,6 +8,7 @@ PLAYER_RADIUS = 15
 PITCH_LENGTH = 105
 PITCH_WIDTH = 68
 YELLOW = (255, 215, 0)
+LABEL_COLOR = (0, 0, 0)        # role and name text around each player
 TEAM_COLORS = [
     (200, 30, 30),    # Red
     (30, 60, 200),    # Blue
