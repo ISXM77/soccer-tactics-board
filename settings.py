@@ -1,3 +1,4 @@
+APP_NAME = "Soccer Tactics Board"
 WINDOW_SIZE = (1280, 720)
 SCALE = 10
 FPS = 60
@@ -5,6 +6,7 @@ WHITE = (255, 255, 255)
 GREEN = (34, 139, 34)
 LINE_WIDTH = 3
 PLAYER_RADIUS = 15
+MOVE_SPEED = 6         # how quickly players glide to a new spot (higher = faster)
 PITCH_LENGTH = 105
 PITCH_WIDTH = 68
 YELLOW = (255, 215, 0)

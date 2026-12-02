@@ -1,9 +1,13 @@
 import pygame
-from settings import WHITE, PLAYER_RADIUS, YELLOW, LABEL_COLOR
+from settings import WHITE, PLAYER_RADIUS, YELLOW, LABEL_COLOR, MOVE_SPEED
 class Player:
     def __init__(self, number, color, name = ""):
         self.x = 0
         self.y = 0
+        # Where the player is drawn. It glides toward (x, y) a little every frame,
+        # so formation and phase changes slide into place instead of jumping.
+        self.draw_x = 0
+        self.draw_y = 0
         self.number = number
         self.name = name
         self.color = color
@@ -13,8 +17,19 @@ class Player:
         self.role_font = pygame.font.Font(None, 18)
         self.name_font = pygame.font.Font(None, 18)
 
+    def snap(self):
+        """Jumps the drawn position straight to the real one, with no gliding."""
+        self.draw_x = self.x
+        self.draw_y = self.y
+
+    def update(self, dt):
+        """Moves the drawn position part of the way toward the real position."""
+        step = min(1, MOVE_SPEED * dt)
+        self.draw_x += (self.x - self.draw_x) * step
+        self.draw_y += (self.y - self.draw_y) * step
+
     def draw(self, surface, pitch, show_role = True, show_name = True):
-        center = pitch.to_screen(self.x, self.y)
+        center = pitch.to_screen(self.draw_x, self.draw_y)
 
         pygame.draw.circle(surface, self.color, center, PLAYER_RADIUS)
         pygame.draw.circle(surface, WHITE, center, PLAYER_RADIUS, 2)
@@ -55,5 +70,5 @@ class Player:
         self.role = data.get("role", "")
 
     def contains(self, px, py, pitch):
-        cx, cy = pitch.to_screen(self.x, self.y)
+        cx, cy = pitch.to_screen(self.draw_x, self.draw_y)
         return (px - cx) ** 2 + (py - cy) ** 2 <= PLAYER_RADIUS ** 2

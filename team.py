@@ -12,6 +12,8 @@ class Team:
         for i in range(11):
             self.players.append(Player(i + 1, color))
         self.apply_formation(formation)
+        for player in self.players:
+            player.snap()   # start in position instead of gliding in from the corner
 
     def apply_formation(self, name):
         self.formation = name

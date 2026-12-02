@@ -7,7 +7,7 @@ from icons import Ball
 from ui import TeamPanel, ToolPanel, PANEL_WIDTH
 from annotations import Arrow, Line, Zone, annotation_from_dict
 from save_load import ask_save_path, ask_open_path, save_board, load_board
-from settings import HOME_COLOR, AWAY_COLOR
+from settings import APP_NAME, HOME_COLOR, AWAY_COLOR
 
 MIN_ANNOTATION_LENGTH = 1   # meters; anything shorter is treated as a plain click
 
@@ -54,6 +54,8 @@ class Board:
             if self.dragging is not None:
                 x, y = self.pitch.to_meters(event.pos[0], event.pos[1])
                 self.dragging.x, self.dragging.y = clamp_to_pitch(x, y)
+                if self.dragging is not self.ball:
+                    self.dragging.snap()   # a dragged player follows the mouse exactly
             elif self.drawing is not None:
                 self.drawing.end = self.pitch.to_meters(event.pos[0], event.pos[1])
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
@@ -141,7 +143,7 @@ class Board:
 
     def set_file_path(self, path):
         self.file_path = path
-        pygame.display.set_caption("Tactics Board - " + os.path.basename(path))
+        pygame.display.set_caption(APP_NAME + " - " + os.path.basename(path))
 
     def to_dict(self):
         annotations = []
@@ -185,6 +187,10 @@ class Board:
             if player.contains(px, py, self.pitch):
                 return player
         return None
+
+    def update(self, dt):
+        for player in self.draw_order:
+            player.update(dt)
 
     def draw(self, surface):
         self.pitch.draw(surface)
