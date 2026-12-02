@@ -16,7 +16,7 @@ class Ball:
 
         pygame.draw.circle(surface, (0, 0, 0), center, 3)
 
-    def contain(self, px, py, pitch):
+    def contains(self, px, py, pitch):
         cx, cy = pitch.to_screen(self.x, self.y)
         return (px - cx) ** 2 + (py - cy) ** 2 <= self.radius ** 2
     

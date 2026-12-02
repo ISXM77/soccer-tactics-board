@@ -96,12 +96,12 @@ class Board:
             return
 
         if self.tool_panel.selected == "move":
-            if self.ball.contain(pos[0], pos[1], self.pitch):
+            if self.ball.contains(pos[0], pos[1], self.pitch):
                 self.dragging = self.ball
             else:
                 self.dragging = self.player_at(pos[0], pos[1])
-            if self.dragging is not None:
-                self.bring_to_front(self.dragging)
+                if self.dragging is not None:
+                     self.bring_to_front(self.dragging)
         else:
             start = self.pitch.to_meters(pos[0], pos[1])
             self.drawing = self.new_annotation(self.tool_panel.selected, start)
