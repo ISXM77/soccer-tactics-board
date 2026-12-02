@@ -96,6 +96,32 @@ class TeamPanel:
 TOOL_SELECTED_COLOR = (90, 90, 90)
 
 
+class ButtonBar:
+    """A row of buttons, used for the bar along the bottom of the screen."""
+
+    def __init__(self, x, y, buttons):
+        # buttons is a list of (name, label, width) for each button, left to right
+        self.font = pygame.font.Font(None, FONT_SIZE)
+        self.buttons = []
+        for name, label, width in buttons:
+            self.buttons.append((pygame.Rect(x, y, width, BUTTON_HEIGHT), name, label))
+            x += width + GAP
+
+    def handle_click(self, pos):
+        """Returns the name of the button that was clicked, or None."""
+        for rect, name, label in self.buttons:
+            if rect.collidepoint(pos):
+                return name
+        return None
+
+    def draw(self, surface):
+        for rect, name, label in self.buttons:
+            pygame.draw.rect(surface, BUTTON_COLOR, rect, border_radius = CORNER)
+            text = self.font.render(label, True, WHITE)
+            ink = text.get_bounding_rect()
+            surface.blit(text, (rect.centerx - ink.centerx, rect.centery - ink.centery))
+
+
 class ToolPanel:
     def __init__(self, x, y, title, buttons, mode, columns = 1):
         # buttons is a list of (name, label) pairs, e.g. ("run", "Run")

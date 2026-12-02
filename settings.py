@@ -11,7 +11,8 @@ def px(size):
     return round(size * UI_SCALE)
 
 
-SCALE = px(10)                          # pixels per meter
+SCALE = px(9.35)                        # pixels per meter (14), leaving room for the bottom bar
+BAR_HEIGHT = px(60)                     # strip along the bottom for frame and export buttons
 FPS = 60
 WHITE = (255, 255, 255)
 GREEN = (34, 139, 34)

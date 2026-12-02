@@ -47,6 +47,15 @@ def main():
             filetypes = FILE_TYPES,
             initialdir = sys.argv[2],
         )
+    elif kind == "png":
+        result = filedialog.asksaveasfilename(
+            parent = root,
+            title = "Export picture",
+            defaultextension = ".png",
+            filetypes = [("PNG image", "*.png")],
+            initialdir = sys.argv[2],
+            initialfile = sys.argv[3],
+        )
     elif kind == "error":
         messagebox.showerror(sys.argv[2], sys.argv[3], parent = root)
 

@@ -4,16 +4,19 @@ import pygame
 from pitch import Pitch, clamp_to_pitch
 from team import Team
 from icons import Ball
-from ui import TeamPanel, ToolPanel, PANEL_WIDTH
+from ui import TeamPanel, ToolPanel, ButtonBar, PANEL_WIDTH, BUTTON_HEIGHT
 from annotations import Arrow, Line, Zone, annotation_from_dict
-from save_load import ask_save_path, ask_open_path, save_board, load_board
-from settings import APP_NAME, HOME_COLOR, AWAY_COLOR, px
+from save_load import ask_save_path, ask_open_path, save_board, load_board, ask_png_path, export_png
+from settings import APP_NAME, HOME_COLOR, AWAY_COLOR, BAR_HEIGHT, px
 
 MIN_ANNOTATION_LENGTH = 1   # meters; anything shorter is treated as a plain click
+PICTURE_MARGIN = px(30)     # grass around the pitch in an exported picture
 
 class Board:
     def __init__(self, window_size):
-        self.pitch = Pitch(window_size)
+        # The pitch is centered in the space above the bottom bar
+        bar_top = window_size[1] - BAR_HEIGHT
+        self.pitch = Pitch((window_size[0], bar_top))
         self.home = Team(HOME_COLOR, "left", "4-4-2")
         self.away = Team(AWAY_COLOR, "right", "4-4-2")
         self.ball = Ball()
@@ -25,7 +28,14 @@ class Board:
         self.action_panel = ToolPanel(right_x, tools_y, "EDIT", [("undo", "Undo"), ("clear", "Clear")], "action", 2)
         self.file_panel = ToolPanel(right_x, self.action_panel.bottom + px(10), "FILE", [("save", "Save"), ("open", "Open")], "action", 2)
         self.label_panel = ToolPanel(right_x, self.file_panel.bottom + px(10), "LABELS", [("roles", "Role"), ("names", "Name")], "toggle", 2)
+
+        # Bottom bar: between the side panels, below the pitch
+        bar_y = bar_top + (BAR_HEIGHT - BUTTON_HEIGHT) // 2
+        export_width = px(110)
+        self.bottom_bar = ButtonBar(right_x - px(10) - export_width, bar_y, [("export", "Export PNG", export_width)])
+
         self.file_path = None
+        self.export_path = None
         self.dragging = None
         self.editing = None
         self.old_number = None
@@ -76,6 +86,8 @@ class Board:
                     self.save_file()
                 elif event.key == pygame.K_o:
                     self.open_file()
+                elif event.key == pygame.K_e:
+                    self.export_picture()
 
     def left_click(self, pos):
         if self.home_panel.handle_click(pos):
@@ -101,6 +113,9 @@ class Board:
             return
         if file_action == "open":
             self.open_file()
+            return
+        if self.bottom_bar.handle_click(pos) == "export":
+            self.export_picture()
             return
 
         if self.tool_panel.selected == "move":
@@ -149,6 +164,24 @@ class Board:
         path = ask_open_path(self.file_path)
         if path and load_board(self, path):
             self.set_file_path(path)
+
+    def export_picture(self):
+        # Suggest the last picture's name, or the open plan's name with .png
+        suggestion = self.export_path
+        if suggestion is None and self.file_path is not None:
+            suggestion = os.path.splitext(self.file_path)[0] + ".png"
+        path = ask_png_path(suggestion)
+        if path and export_png(self.render_picture(), path):
+            self.export_path = path
+
+    def render_picture(self):
+        """Draws just the pitch, players, ball, and drawings (no buttons) for exporting."""
+        for player in self.draw_order:
+            player.snap()   # use final positions, even if players are still gliding
+        size = (self.pitch.PITCH_W + 2 * PICTURE_MARGIN, self.pitch.PITCH_H + 2 * PICTURE_MARGIN)
+        picture = pygame.Surface(size)
+        self.draw_scene(picture, Pitch(size))
+        return picture
 
     def set_file_path(self, path):
         self.file_path = path
@@ -202,24 +235,33 @@ class Board:
             player.update(dt)
 
     def draw(self, surface):
-        self.pitch.draw(surface)
+        self.draw_scene(surface, self.pitch)
+        self.draw_ui(surface)
+
+    def draw_scene(self, surface, pitch):
+        """The pitch and everything on it. Also used for exported pictures."""
+        pitch.draw(surface)
         for annotation in self.annotations:
-            annotation.draw(surface, self.pitch)
+            annotation.draw(surface, pitch)
         if self.drawing is not None:
-            self.drawing.draw(surface, self.pitch)
+            self.drawing.draw(surface, pitch)
         show_roles = self.label_panel.is_on("roles")
         show_names = self.label_panel.is_on("names")
         for player in self.draw_order:
             # Always show the name of the player whose name is being typed
             typing_name = player is self.editing and self.edit_mode == "name"
-            player.draw(surface, self.pitch, show_roles, show_names or typing_name)
-        self.ball.draw(surface, self.pitch)
+            player.draw(surface, pitch, show_roles, show_names or typing_name)
+        self.ball.draw(surface, pitch)
+
+    def draw_ui(self, surface):
+        """All the buttons around the pitch."""
         self.home_panel.draw(surface)
         self.away_panel.draw(surface)
         self.tool_panel.draw(surface)
         self.action_panel.draw(surface)
         self.file_panel.draw(surface)
         self.label_panel.draw(surface)
+        self.bottom_bar.draw(surface)
 
     def start_editing(self, player, mode):
         self.editing = player

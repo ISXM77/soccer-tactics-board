@@ -61,6 +61,14 @@ def ask_open_path(current_path = None):
     return _run_dialog(["open", folder])
 
 
+def ask_png_path(suggested_path = None):
+    """Shows a Save As window for a picture. Returns the chosen path, or "" if cancelled."""
+    folder, name = _folder_and_name(suggested_path)
+    if not name:
+        name = "tactics.png"
+    return _run_dialog(["png", folder, name])
+
+
 def _show_error(title, message):
     _run_dialog(["error", title, message])
 
@@ -73,6 +81,16 @@ def save_board(board, path):
         return True
     except OSError as error:
         _show_error("Couldn't save", str(error))
+        return False
+
+
+def export_png(picture, path):
+    """Saves a picture (a pygame Surface) as an image file. Returns True if it worked."""
+    try:
+        pygame.image.save(picture, path)
+        return True
+    except (pygame.error, OSError) as error:
+        _show_error("Couldn't export", str(error))
         return False
 
 
