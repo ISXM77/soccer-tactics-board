@@ -179,7 +179,7 @@ class Board:
         for player in self.draw_order:
             player.snap()   # use final positions, even if players are still gliding
         size = (self.pitch.PITCH_W + 2 * PICTURE_MARGIN, self.pitch.PITCH_H + 2 * PICTURE_MARGIN)
-        picture = pygame.Surface(size)
+        picture = pygame.Surface(size, 0, 24)
         self.draw_scene(picture, Pitch(size))
         return picture
 
